@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار VEX Code VR</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2330;
+    --border: #30363d;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --blue: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Cairo', 'Tajawal', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* ===== PARTICLES BG ===== */
+  #particles {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute; border-radius: 50%;
+    background: var(--accent); opacity: 0.08;
+    animation: floatP linear infinite;
+  }
+  @keyframes floatP {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.08; }
+    90% { opacity: 0.08; }
+    100% { transform: translateY(-100px) scale(1.2); opacity: 0; }
+  }
+
+  /* ===== LAYOUT ===== */
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: flex; flex-direction: column; min-height: 100vh; }
+
+  /* ===== START PAGE ===== */
+  #startPage {
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: radial-gradient(ellipse at 30% 20%, rgba(249,115,22,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(59,130,246,0.08) 0%, transparent 60%);
+  }
+  .start-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 40px;
+    max-width: 680px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    animation: slideUp 0.6s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .logo-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--accent), #dc6d0a);
+    padding: 10px 22px; border-radius: 50px; margin-bottom: 28px;
+    font-size: 14px; font-weight: 700; letter-spacing: 1px;
+  }
+  .logo-badge svg { width: 22px; height: 22px; }
+  .start-card h1 {
+    font-size: clamp(26px, 5vw, 36px); font-weight: 900;
+    line-height: 1.3; margin-bottom: 10px;
+  }
+  .start-card h1 span { color: var(--accent); }
+  .subtitle { color: var(--text2); font-size: 15px; margin-bottom: 32px; }
+  .info-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px; margin-bottom: 32px;
+  }
+  .info-item {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 12px;
+  }
+  .info-item .num {
+    font-size: 28px; font-weight: 900; color: var(--accent);
+    line-height: 1;
+  }
+  .info-item .lbl { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .rules-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px 24px;
+    text-align: right; margin-bottom: 32px;
+  }
+  .rules-box h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; color: var(--accent2); }
+  .rules-box ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .rules-box li {
+    font-size: 13px; color: var(--text2); display: flex;
+    align-items: flex-start; gap: 8px;
+  }
+  .rules-box li::before {
+    content: "◈"; color: var(--accent); font-size: 10px;
+    margin-top: 3px; flex-shrink: 0;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--accent), #dc6d0a);
+    color: white; border: none; border-radius: 50px;
+    padding: 16px 48px; font-size: 17px; font-weight: 800;
+    cursor: pointer; font-family: 'Cairo', sans-serif;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 32px rgba(249,115,22,0.35);
+    width: 100%;
+  }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(249,115,22,0.5); }
+  .btn-start:active { transform: translateY(0); }
+
+  /* ===== QUIZ PAGE ===== */
+  #quizPage {
+    background: radial-gradient(ellipse at 20% 0%, rgba(249,115,22,0.07) 0%, transparent 50%);
+  }
+  .quiz-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .q-counter {
+    font-size: 13px; color: var(--text2); white-space: nowrap;
+  }
+  .q-counter strong { color: var(--accent); }
+  .progress-wrap { flex: 1; }
+  .progress-bar-bg {
+    height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .timer-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 16px;
+    display: flex; align-items: center; gap: 8px;
+    min-width: 90px; justify-content: center;
+  }
+  .timer-box svg { width: 16px; height: 16px; color: var(--accent); }
+  #timerDisplay {
+    font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  #timerDisplay.warning { color: var(--yellow); }
+  #timerDisplay.danger { color: var(--red); animation: pulse 0.8s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .quiz-body {
+    flex: 1; padding: 28px 20px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .question-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 32px 28px;
+    max-width: 760px; width: 100%;
+    animation: fadeQ 0.35s ease;
+  }
+  @keyframes fadeQ {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .q-type-badge {
+    display: inline-block; padding: 3px 12px;
+    border-radius: 20px; font-size: 11px; font-weight: 700;
+    margin-bottom: 14px; letter-spacing: 0.5px;
+  }
+  .q-type-badge.mcq { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+  .q-type-badge.tf  { background: rgba(249,115,22,0.15); color: var(--accent); border: 1px solid rgba(249,115,22,0.3); }
+
+  .question-text {
+    font-size: clamp(15px, 2.5vw, 17px); font-weight: 600;
+    line-height: 1.7; margin-bottom: 20px; color: var(--text);
+  }
+
+  /* IMAGE in question */
+  .q-image-wrap {
+    margin-bottom: 20px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--surface2);
+    max-height: 260px; display: flex; align-items: center; justify-content: center;
+  }
+  .q-image-wrap img {
+    width: 100%; height: 100%; object-fit: contain; max-height: 260px;
+  }
+  /* Inline SVG diagrams */
+  .diagram-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .diagram-box svg { max-width: 100%; height: auto; }
+
+  .options-grid {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .option-btn {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 14px 18px;
+    cursor: pointer; text-align: right;
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px; font-weight: 600; color: var(--text);
+    transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent); background: rgba(249,115,22,0.07);
+    transform: translateX(-3px);
+  }
+  .option-btn .opt-letter {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--border); color: var(--text2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .option-btn.selected {
+    border-color: var(--accent); background: rgba(249,115,22,0.12);
+  }
+  .option-btn.selected .opt-letter {
+    background: var(--accent); color: white;
+  }
+  .option-btn.correct {
+    border-color: var(--green); background: rgba(34,197,94,0.12);
+  }
+  .option-btn.correct .opt-letter { background: var(--green); color: white; }
+  .option-btn.wrong {
+    border-color: var(--red); background: rgba(239,68,68,0.12);
+  }
+  .option-btn.wrong .opt-letter { background: var(--red); color: white; }
+  .option-btn:disabled { cursor: default; }
+
+  .feedback-box {
+    margin-top: 16px; padding: 12px 16px;
+    border-radius: 10px; font-size: 13px; font-weight: 600;
+    display: none;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+  .feedback-box.fail { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+
+  .nav-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 24px; max-width: 760px; width: 100%;
+  }
+  .btn-nav {
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); border-radius: 10px;
+    padding: 11px 24px; font-size: 14px; font-weight: 700;
+    cursor: pointer; font-family: 'Cairo', sans-serif;
+    transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-nav:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-nav:disabled { opacity: 0.35; cursor: default; }
+  .btn-finish {
+    background: linear-gradient(135deg, var(--green), #16a34a);
+    border: none; color: white; border-radius: 10px;
+    padding: 11px 28px; font-size: 14px; font-weight: 800;
+    cursor: pointer; font-family: 'Cairo', sans-serif;
+    display: none; transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(34,197,94,0.3);
+  }
+  .btn-finish.show { display: block; }
+  .btn-finish:hover { transform: translateY(-1px); }
+
+  /* Question dots nav */
+  .dots-nav {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    justify-content: center; padding: 16px 20px;
+    max-width: 760px; width: 100%;
+  }
+  .dot {
+    width: 28px; height: 28px; border-radius: 7px;
+    border: 1.5px solid var(--border);
+    font-size: 10px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text2); transition: all 0.15s;
+    background: var(--surface2);
+  }
+  .dot:hover { border-color: var(--accent); color: var(--accent); }
+  .dot.answered { background: rgba(59,130,246,0.2); border-color: var(--blue); color: var(--blue); }
+  .dot.current { background: var(--accent); border-color: var(--accent); color: white; }
+  .dot.correct-dot { background: rgba(34,197,94,0.25); border-color: var(--green); color: var(--green); }
+  .dot.wrong-dot { background: rgba(239,68,68,0.2); border-color: var(--red); color: var(--red); }
+
+  /* ===== RESULTS PAGE ===== */
+  #resultsPage {
+    align-items: center; justify-content: center;
+    padding: 20px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(249,115,22,0.1) 0%, transparent 55%);
+  }
+  .results-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 24px; padding: 40px 32px;
+    max-width: 780px; width: 100%;
+    animation: slideUp 0.5s ease;
+  }
+  .results-card h2 {
+    text-align: center; font-size: 24px; font-weight: 900; margin-bottom: 6px;
+  }
+  .grade-badge {
+    text-align: center; font-size: 13px; margin-bottom: 28px;
+    color: var(--text2);
+  }
+  .score-ring-wrap {
+    display: flex; justify-content: center; margin-bottom: 28px;
+  }
+  .score-ring {
+    width: 140px; height: 140px; position: relative;
+  }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring circle {
+    fill: none; stroke-width: 12;
+    stroke-linecap: round;
+  }
+  .ring-bg { stroke: var(--border); }
+  .ring-fill { stroke: var(--accent); transition: stroke-dashoffset 1.2s ease; }
+  .score-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .score-pct { font-size: 30px; font-weight: 900; color: var(--text); }
+  .score-pct-lbl { font-size: 11px; color: var(--text2); }
+
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin-bottom: 24px;
+  }
+  .stat-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 16px 10px; text-align: center;
+  }
+  .stat-box .sv { font-size: 26px; font-weight: 900; line-height: 1; }
+  .stat-box .sl { font-size: 11px; color: var(--text2); margin-top: 4px; }
+  .grade-box {
+    border-radius: var(--radius); padding: 16px 20px;
+    text-align: center; margin-bottom: 24px;
+    font-size: 16px; font-weight: 800;
+  }
+  .grade-box.fail    { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+  .grade-box.pass    { background: rgba(234,179,8,0.12); color: var(--yellow); border: 1px solid rgba(234,179,8,0.25); }
+  .grade-box.good    { background: rgba(59,130,246,0.12); color: var(--blue); border: 1px solid rgba(59,130,246,0.25); }
+  .grade-box.vgood   { background: rgba(168,85,247,0.12); color: #a855f7; border: 1px solid rgba(168,85,247,0.25); }
+  .grade-box.excel   { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+
+  .review-title {
+    font-size: 15px; font-weight: 800; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px; color: var(--text2);
+  }
+  .review-list { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+  .review-list::-webkit-scrollbar { width: 6px; }
+  .review-list::-webkit-scrollbar-track { background: var(--surface2); border-radius: 3px; }
+  .review-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .review-item {
+    background: var(--surface2); border-radius: 10px;
+    padding: 14px 16px; border-right: 3px solid var(--border);
+  }
+  .review-item.r-ok  { border-right-color: var(--green); }
+  .review-item.r-bad { border-right-color: var(--red); }
+  .review-q { font-size: 13px; font-weight: 600; margin-bottom: 8px; line-height: 1.5; }
+  .review-ans {
+    font-size: 12px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .review-ans span { display: flex; align-items: flex-start; gap: 6px; }
+  .lbl-ans { color: var(--text2); white-space: nowrap; }
+  .ans-ok  { color: var(--green); font-weight: 700; }
+  .ans-bad { color: var(--red); font-weight: 700; }
+
+  .btn-retry {
+    background: linear-gradient(135deg, var(--accent), #dc6d0a);
+    color: white; border: none; border-radius: 50px;
+    padding: 14px 40px; font-size: 16px; font-weight: 800;
+    cursor: pointer; font-family: 'Cairo', sans-serif;
+    width: 100%; margin-top: 24px;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 28px rgba(249,115,22,0.3);
+  }
+  .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(249,115,22,0.45); }
+
+  @media (max-width: 520px) {
+    .info-grid { grid-template-columns: repeat(3, 1fr); }
+    .stats-row { grid-template-columns: repeat(3, 1fr); }
+    .start-card { padding: 28px 18px; }
+    .question-card { padding: 22px 16px; }
+    .results-card { padding: 26px 16px; }
+    .quiz-header { padding: 10px 14px; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- particles -->
+<div id="particles"></div>
+
+<!-- ============ START PAGE ============ -->
+<div id="startPage" class="page active">
+  <div class="start-card">
+    <div class="logo-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+      VEX Code VR
+    </div>
+    <h1>اختبار <span>VEX Code VR</span><br>البرمجة بالبلوكات</h1>
+    <p class="subtitle">اختبر معلوماتك في برمجة الروبوت بالبيئة الافتراضية</p>
+    <div class="info-grid">
+      <div class="info-item"><div class="num">50</div><div class="lbl">سؤالاً</div></div>
+      <div class="info-item"><div class="num">15</div><div class="lbl">دقيقة</div></div>
+      <div class="info-item"><div class="num">60%</div><div class="lbl">للنجاح</div></div>
+    </div>
+    <div class="rules-box">
+      <h3>تعليمات الاختبار</h3>
+      <ul>
+        <li>يحتوي الاختبار على 50 سؤالاً من نوع اختيار متعدد وصح/خطأ</li>
+        <li>المدة الزمنية 15 دقيقة وينتهي الاختبار تلقائياً عند انتهائها</li>
+        <li>يمكنك التنقل بين الأسئلة باستخدام أزرار التالي/السابق</li>
+        <li>درجات النجاح: مقبول 60% · جيد 70% · جيد جداً 80% · ممتاز 90%</li>
+        <li>تُقفل الإجابة بعد اختيارها وتظهر التغذية الراجعة فوراً</li>
+      </ul>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">▶ ابدأ الاختبار الآن</button>
+  </div>
+</div>
+
+<!-- ============ QUIZ PAGE ============ -->
+<div id="quizPage" class="page">
+  <div class="quiz-header">
+    <div class="q-counter">سؤال <strong id="qNumDisplay">1</strong> / 50</div>
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill" style="width:2%"></div></div>
+    </div>
+    <div class="timer-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <span id="timerDisplay">15:00</span>
+    </div>
+  </div>
+
+  <div class="quiz-body">
+    <div class="question-card" id="questionCard"></div>
+    <div class="nav-row">
+      <button class="btn-nav" id="btnPrev" onclick="navigate(-1)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        السابق
+      </button>
+      <button class="btn-finish" id="btnFinish" onclick="finishQuiz()">إنهاء الاختبار ✓</button>
+      <button class="btn-nav" id="btnNext" onclick="navigate(1)">
+        التالي
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+    <div class="dots-nav" id="dotsNav"></div>
+  </div>
+</div>
+
+<!-- ============ RESULTS PAGE ============ -->
+<div id="resultsPage" class="page">
+  <div class="results-card">
+    <h2 id="resultTitle">نتيجة الاختبار</h2>
+    <div class="grade-badge" id="gradeLabel"></div>
+    <div class="score-ring-wrap">
+      <div class="score-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle class="ring-bg" cx="70" cy="70" r="58" />
+          <circle class="ring-fill" id="ringFill" cx="70" cy="70" r="58"
+            stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-pct" id="scorePct">0%</div>
+          <div class="score-pct-lbl">النتيجة</div>
+        </div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="sv" style="color:var(--green)" id="resCorrect">0</div><div class="sl">صحيحة</div></div>
+      <div class="stat-box"><div class="sv" style="color:var(--red)" id="resWrong">0</div><div class="sl">خاطئة</div></div>
+      <div class="stat-box"><div class="sv" style="color:var(--text2)" id="resSkipped">0</div><div class="sl">بدون إجابة</div></div>
+    </div>
+    <div class="grade-box" id="gradeBox"></div>
+    <div class="review-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      مراجعة الإجابات
+    </div>
+    <div class="review-list" id="reviewList"></div>
+    <button class="btn-retry" onclick="retryQuiz()">🔄 إعادة الاختبار</button>
+  </div>
+</div>
+
+<script>
+// =====================================================
+//  QUESTIONS DATA — 50 questions, all sections
+// =====================================================
+const QUESTIONS = [
+  // --- Section 1: VEX Code VR Interface & Icons ---
+  {
+    id:1, type:"mcq",
+    text:"ما هي الوظيفة الرئيسية لأيقونة DriveTrain في موقع VEX Code VR؟",
+    options:["التحكم في الأحداث والألوان","تحديد سرعة وقدرة دفع الروبوت","رسم الأشكال الهندسية","استشعار البيئة المحيطة بالروبوت"],
+    answer:1
+  },
+  {
+    id:2, type:"mcq",
+    text:"أيقونة Magnet في VEX Code VR تُستخدم لـ:",
+    options:["ضبط سرعة الدوران","عملية جذب الروبوت للـ Grid أو الخريطة التي يمشي عليها","التحكم في حركة القلم","طباعة القيم على الشاشة"],
+    answer:1
+  },
+  {
+    id:3, type:"tf",
+    text:"قائمة Events في VEX Code VR مخصصة للعمليات الحسابية كالجمع والضرب والقسمة.",
+    options:["صح","خطأ"],
+    answer:1
+  },
+  {
+    id:4, type:"mcq",
+    text:"ماذا تفعل قائمة Control في بيئة VEX Code VR؟",
+    options:["تحدد لون القلم","تتيح أوامر التحكم كالتكرار Repeat والانتظار والشروط","تُظهر واجهة الروبوت","تُمكّن من إضافة تعليقات"],
+    answer:1
+  },
+  {
+    id:5, type:"mcq",
+    text:"ما الخطوة الأولى للوصول إلى الأنشطة في موقع VEX Code VR؟",
+    options:["فتح قائمة Tutorials","الضغط على Select Playground","تحميل ملف من الجهاز","إنشاء مشروع جديد"],
+    answer:1
+  },
+  {
+    id:6, type:"mcq",
+    text:"ما وظيفة قائمة Sensing في VEX Code VR؟",
+    options:["رسم الأشكال الهندسية","يستشعر الروبوت الكود أو البلوكات المنفذة","ضبط سرعة الدفع","إنشاء متغيرات جديدة"],
+    answer:1
+  },
+  {
+    id:7, type:"tf",
+    text:"قائمة My Blocks مخصصة للكتل البرمجية التي صممها المستخدم سابقاً.",
+    options:["صح","خطأ"],
+    answer:0
+  },
+  {
+    id:8, type:"mcq",
+    text:"في VEX Code VR، ما الاختيار الصحيح لفتح مثال متاح من المنصة؟",
+    options:["New Blocks Project","Load from your device","Open Examples","Save to your device"],
+    answer:2
+  },
+
+  // --- Section 2: Drawing Shapes / Grid Map ---
+  {
+    id:9, type:"mcq",
+    text:"في نشاط رسم المربع على Grid Map، ما هي نسبة السرعة المُضبّطة في الكود؟",
+    options:["100%","200%","500%","50%"],
+    answer:2,
+    diagram: "speed500"
+  },
+  {
+    id:10, type:"mcq",
+    text:"عند رسم مربع بالروبوت، ما عدد مرات تكرار بلوك Repeat لإكمال الأضلاع الأربعة؟",
+    options:["2","3","4","6"],
+    answer:2
+  },
+  {
+    id:11, type:"tf",
+    text:"عند رسم مربع، يتم استخدام أمر Move Pen Down قبل البدء في رسم الأضلاع.",
+    options:["صح","خطأ"],
+    answer:0
+  },
+  {
+    id:12, type:"mcq",
+    text:"في كود رسم المربع، ما قيمة المسافة في أمر Drive Forward لكل ضلع؟",
+    options:["290 mm","400 mm","800 mm","1550 mm"],
+    answer:2
+  },
+  {
+    id:13, type:"mcq",
+    text:"لرسم مربع بالروبوت، ما زاوية Turn Left المستخدمة في كل دوران؟",
+    options:["45 درجة","72 درجة","90 درجة","120 درجة"],
+    answer:2
+  },
+  {
+    id:14, type:"mcq",
+    text:"أيٌّ من الخطوات التالية يجب تنفيذها أولاً عند رسم مربع باستخدام Grid Map؟",
+    options:["تحديد لون القلم","تحريك القلم للأسفل (Move Pen Down)","ضبط سرعة الروبوت","الدوران 90 درجة"],
+    answer:2
+  },
+
+  // --- Section 3: Shape Tracer ---
+  {
+    id:15, type:"mcq",
+    text:"في نشاط Shape Tracer، كم عدد المستويات التي تنقسم إليها الأشكال الهندسية؟",
+    options:["اثنان","ثلاثة","أربعة","خمسة"],
+    answer:1
+  },
+  {
+    id:16, type:"mcq",
+    text:"في رسم المثلث قائم الزاوية، ما الزاوية الخارجية التي يلتف بها الروبوت عند الزاوية القائمة؟",
+    options:["45 درجة","90 درجة","135 درجة","180 درجة"],
+    answer:2
+  },
+  {
+    id:17, type:"mcq",
+    text:"لحساب طول الضلع الثالث في المثلث قائم الزاوية عندما طولا الضلعين 500 mm لكل منهما، ما العملية المستخدمة؟",
+    options:["500 + 500","500 × 2","sqrt(500×500 + 500×500)","500 / 2"],
+    answer:2,
+    diagram:"pythagoras"
+  },
+  {
+    id:18, type:"mcq",
+    text:"في نشاط Shape Tracer، عند رسم المثلث متساوي الأضلاع (نقطة B)، ما قيمة الزاوية الداخلية لكل زاوية؟",
+    options:["45 درجة","60 درجة","90 درجة","120 درجة"],
+    answer:1
+  },
+  {
+    id:19, type:"mcq",
+    text:"عند رسم المثلث متساوي الأضلاع، ما قيمة الزاوية الخارجية (Turn Right) المستخدمة في الدوران؟",
+    options:["60 درجة","90 درجة","120 درجة","180 درجة"],
+    answer:2
+  },
+  {
+    id:20, type:"mcq",
+    text:"في نشاط Shape Tracer لرسم المثلث مختلف الأضلاع (نقطة C)، ما أداة الحساب المستخدمة للحصول على الزاوية الثالثة؟",
+    options:["Operators فقط","حاسبة فيثاغورس","Triangle Calculator على الإنترنت","قائمة Sensing"],
+    answer:2
+  },
+  {
+    id:21, type:"tf",
+    text:"في نشاط Shape Tracer عند رسم المثلث مختلف الأضلاع، كانت الزاوية الخارجية المستخدمة في أول دوران هي 150 درجة.",
+    options:["صح","خطأ"],
+    answer:0
+  },
+  {
+    id:22, type:"mcq",
+    text:"بعد تنفيذ كود رسم المثلث قائم الزاوية، ما آخر أمر يُنفَّذ لإنهاء الحركة؟",
+    options:["Move Pen Up","Turn Right 360 درجة","Drive Forward","Stop Driving"],
+    answer:1
+  },
+
+  // --- Section 4: Pentagon, Hexagon, Octagon, Custom Block ---
+  {
+    id:23, type:"mcq",
+    text:"عند رسم الشكل الخماسي، ما زاوية Turn Right المستخدمة في كل دوران؟",
+    options:["60 درجة","72 درجة","90 درجة","120 درجة"],
+    answer:1
+  },
+  {
+    id:24, type:"mcq",
+    text:"عند رسم الشكل الخماسي، ما طول ضلع الشكل؟",
+    options:["230 mm","290 mm","340 mm","400 mm"],
+    answer:2
+  },
+  {
+    id:25, type:"mcq",
+    text:"في رسم الشكل السداسي، ما العملية الحسابية لحساب زاوية Turn Right؟",
+    options:["180 / 6","360 / 6","360 × 6","180 × 6"],
+    answer:1,
+    diagram:"hexAngle"
+  },
+  {
+    id:26, type:"tf",
+    text:"يُمكن استخدام Custom Block (My Blocks) لرسم أي شكل هندسي منتظم عن طريق تمرير عدد الأضلاع وطول الضلع كمدخلات.",
+    options:["صح","خطأ"],
+    answer:0
+  },
+  {
+    id:27, type:"mcq",
+    text:"عند إنشاء Custom Block باسم 'Poly Number of sides'، ما اسم المعامل الخاص بعدد الأضلاع؟",
+    options:["sides","num","num_sides","len"],
+    answer:2
+  },
+  {
+    id:28, type:"mcq",
+    text:"داخل تعريف الـ Custom Block، ما عدد مرات Repeat المرتبطة بعدد الأضلاع num_sides؟",
+    options:["ثابتة عند 4","ثابتة عند 6","تساوي قيمة num_sides","تساوي 360 / num_sides"],
+    answer:2
+  },
+  {
+    id:29, type:"mcq",
+    text:"عند استخدام الـ Custom Block لرسم الشكل الثماني، ما طول الضلع المُستخدم؟",
+    options:["230 mm","290 mm","340 mm","400 mm"],
+    answer:0
+  },
+
+  // --- Section 5: Complex Shapes (Plus, Parallelogram, Intersecting Triangles) ---
+  {
+    id:30, type:"mcq",
+    text:"في رسم الشكل الشبيه بعلامة الزائد (نقطة G)، كم عدد الأضلاع الكلي في الشكل؟",
+    options:["4","8","12","6"],
+    answer:2
+  },
+  {
+    id:31, type:"mcq",
+    text:"عند رسم الشكل الشبيه بعلامة الزائد، ما لون القلم المُستخدم؟",
+    options:["أزرق","أسود","أخضر","أحمر"],
+    answer:2
+  },
+  {
+    id:32, type:"mcq",
+    text:"في رسم متوازي الأضلاع (نقطة H)، ما قيمة الزاوية الخارجية (Turn Right) عند الدوران؟",
+    options:["60 درجة","90 درجة","120 درجة","135 درجة"],
+    answer:2
+  },
+  {
+    id:33, type:"tf",
+    text:"في رسم المثلثين الملتقيين عند نقطة التقاء I، كانت جميع زوايا الدوران تساوي 135 درجة.",
+    options:["صح","خطأ"],
+    answer:0
+  },
+  {
+    id:34, type:"mcq",
+    text:"في رسم متوازي الأضلاع (H)، ما قيمة الزاوية الداخلية للشكل؟",
+    options:["45 درجة","60 درجة","90 درجة","120 درجة"],
+    answer:1
+  },
+
+  // --- Section 6: Wall Maze ---
+  {
+    id:35, type:"mcq",
+    text:"في نشاط Wall Maze، ما اسم المتغير الذي تم إنشاؤه لتخزين قيمة المسافة؟",
+    options:["speed","Distance","distanc","position"],
+    answer:2
+  },
+  {
+    id:36, type:"mcq",
+    text:"في نشاط Wall Maze، ما قيمة المتغير distanc (طول خطوة واحدة = مربع واحد) المُعيَّنة؟",
+    options:["100","250","500","1000"],
+    answer:1
+  },
+  {
+    id:37, type:"tf",
+    text:"سبب استخدام المتغير distanc بدلاً من كتابة قيمة المسافة مباشرة هو تسهيل تغيير القيمة في مكان واحد فقط.",
+    options:["صح","خطأ"],
+    answer:0
+  },
+  {
+    id:38, type:"mcq",
+    text:"في كود نشاط Wall Maze، ما نوع الضرب المستخدم لحساب مسافة التحرك؟",
+    options:["distanc + 1","distanc × العدد المطلوب من المربعات","distanc / 2","distanc - 1"],
+    answer:1,
+    diagram:"mazeCalc"
+  },
+
+  // --- Section 7: Line Detector ---
+  {
+    id:39, type:"mcq",
+    text:"في نشاط Line Detector عند نقطة B، ما قيمة درجة السطوع التي تشير إلى اللون الأسود؟",
+    options:["أكثر من 90%","أقل من 10%","بين 50% و 60%","تساوي 100%"],
+    answer:1
+  },
+  {
+    id:40, type:"mcq",
+    text:"في نشاط Line Detector (نقطة B)، ما اسم المتغير الذي يعد الخطوط السوداء؟",
+    options:["distance","count","num_black_line","black_counter"],
+    answer:2
+  },
+  {
+    id:41, type:"mcq",
+    text:"في نشاط Line Detector، ما الناتج الذي ظهر على الشاشة بعد تشغيل الروبوت عند نقطة B؟",
+    options:["The number of black lines is 3","The number of black lines is 5","The number of black lines is 7","The number of black lines is 8"],
+    answer:1
+  },
+  {
+    id:42, type:"mcq",
+    text:"في نشاط Line Detector لاكتشاف الألوان (نقطة C)، أي حساس يُستخدم للكشف عن الألوان الموجودة على الأرضية؟",
+    options:["Front Eye","Down Eye","Left Bumper","Distance Sensor"],
+    answer:1
+  },
+  {
+    id:43, type:"tf",
+    text:"في نشاط اكتشاف الألوان المتعددة (نقطة C)، يستخدم الروبوت أمر Wait Until مع None للانتظار حتى يتجاوز كل خط.",
+    options:["صح","خطأ"],
+    answer:0
+  },
+  {
+    id:44, type:"mcq",
+    text:"عند اكتشاف الألوان المتعددة (نقطة C)، ما عدد الخطوط التي اكتشفها الروبوت من كل لون (أحمر - أخضر - أزرق)؟",
+    options:["1-1-1","1-1-2","2-2-2","3-3-2"],
+    answer:1
+  },
+  {
+    id:45, type:"mcq",
+    text:"في كود عد الخطوط الملونة المتكاملة (آخر نشاط Line Detector)، ما النطاق المستخدم للـ Brightness للكشف عن الألوان؟",
+    options:["0 إلى 50","50 إلى 100","99 إلى 100","0 إلى 10"],
+    answer:2
+  },
+  {
+    id:46, type:"mcq",
+    text:"في نشاط Line Detector الأخير (عد الخطوط الملونة)، ما المجموع الكلي للخطوط (Total) عند نقطة البداية المختارة؟",
+    options:["5","6","8","10"],
+    answer:2
+  },
+
+  // --- Section 8: Dynamic Wall Maze ---
+  {
+    id:47, type:"mcq",
+    text:"في نشاط Dynamic Wall Maze، لماذا يُطلق عليه اسم 'Dynamic'؟",
+    options:["لأن الروبوت يتحرك بسرعة أكبر","لأن شكل المتاهة يتغير في كل مرة يتم فيها Refresh الصفحة","لأنه يستخدم Custom Blocks","لأنه يحتوي على أكثر من مستوى"],
+    answer:1
+  },
+  {
+    id:48, type:"mcq",
+    text:"في كود Dynamic Wall Maze، ما نوع حلقة التكرار الرئيسية المستخدمة للاستكشاف؟",
+    options:["Repeat","Repeat Until","While","For Each"],
+    answer:2
+  },
+  {
+    id:49, type:"mcq",
+    text:"في Dynamic Wall Maze، ما القيمة المستخدمة عتبة قرار التحرك للأمام (Front Distance)؟",
+    options:["100 mm","260 mm","500 mm","1000 mm"],
+    answer:1,
+    diagram:"dynamicMaze"
+  },
+  {
+    id:50, type:"tf",
+    text:"في نشاط Dynamic Wall Maze، عند اكتشاف اللون الأحمر بالعين السفلية (Down Eye) ينتهي الاختبار لأن الأحمر يعني نهاية المتاهة.",
+    options:["صح","خطأ"],
+    answer:0
+  }
+];
+
+// =====================================================
+//  SVG DIAGRAMS — inline visual aids per question
+// =====================================================
+function getDiagram(key) {
+  const d = {
+    speed500: `<div class="diagram-box"><svg width="260" height="80" viewBox="0 0 260 80">
+      <rect x="10" y="10" width="240" height="60" rx="10" fill="#1c2330" stroke="#30363d" stroke-width="1.5"/>
+      <rect x="20" y="22" width="96" height="36" rx="8" fill="#f97316" opacity="0.9"/>
+      <text x="68" y="45" text-anchor="middle" fill="white" font-family="Cairo" font-size="12" font-weight="700">set drive velocity</text>
+      <rect x="126" y="28" width="50" height="24" rx="6" fill="#3b82f6"/>
+      <text x="151" y="44" text-anchor="middle" fill="white" font-family="Cairo" font-size="13" font-weight="900">500</text>
+      <text x="185" y="44" fill="#8b949e" font-family="Cairo" font-size="11">%</text>
+    </svg></div>`,
+
+    pythagoras: `<div class="diagram-box"><svg width="220" height="140" viewBox="0 0 220 140">
+      <line x1="20" y1="120" x2="20" y2="20" stroke="#22c55e" stroke-width="2"/>
+      <line x1="20" y1="120" x2="120" y2="120" stroke="#22c55e" stroke-width="2"/>
+      <line x1="20" y1="20" x2="120" y2="120" stroke="#f97316" stroke-width="2.5"/>
+      <text x="2" y="75" fill="#22c55e" font-family="Cairo" font-size="11" font-weight="700">500</text>
+      <text x="55" y="135" fill="#22c55e" font-family="Cairo" font-size="11" font-weight="700">500</text>
+      <text x="72" y="65" fill="#f97316" font-family="Cairo" font-size="11" font-weight="700">√(500²+500²)</text>
+      <rect x="20" y="107" width="13" height="13" fill="none" stroke="#8b949e" stroke-width="1.5"/>
+      <text x="140" y="80" fill="#8b949e" font-family="Cairo" font-size="10">≈ 707 mm</text>
+    </svg></div>`,
+
+    hexAngle: `<div class="diagram-box"><svg width="220" height="100" viewBox="0 0 220 100">
+      <rect x="10" y="20" width="195" height="60" rx="10" fill="#1c2330" stroke="#30363d"/>
+      <rect x="20" y="30" width="60" height="40" rx="8" fill="#f97316" opacity="0.9"/>
+      <text x="50" y="55" text-anchor="middle" fill="white" font-family="Cairo" font-size="11" font-weight="700">turn right</text>
+      <rect x="90" y="36" width="40" height="28" rx="6" fill="#22c55e" opacity="0.9"/>
+      <text x="110" y="54" text-anchor="middle" fill="white" font-family="Cairo" font-size="12" font-weight="900">360</text>
+      <text x="137" y="52" fill="#8b949e" font-family="Cairo" font-size="14">/</text>
+      <rect x="148" y="36" width="24" height="28" rx="6" fill="#3b82f6"/>
+      <text x="160" y="54" text-anchor="middle" fill="white" font-family="Cairo" font-size="13" font-weight="900">6</text>
+    </svg></div>`,
+
+    mazeCalc: `<div class="diagram-box"><svg width="240" height="90" viewBox="0 0 240 90">
+      <rect x="10" y="15" width="220" height="60" rx="10" fill="#1c2330" stroke="#30363d"/>
+      <rect x="20" y="25" width="75" height="40" rx="8" fill="#f97316" opacity="0.9"/>
+      <text x="57" y="50" text-anchor="middle" fill="white" font-family="Cairo" font-size="11" font-weight="700">drive forward</text>
+      <rect x="104" y="31" width="55" height="28" rx="6" fill="#eab308" opacity="0.9"/>
+      <text x="131" y="49" text-anchor="middle" fill="white" font-family="Cairo" font-size="11" font-weight="700">distanc × 3</text>
+      <text x="168" y="49" fill="#8b949e" font-family="Cairo" font-size="11"> mm</text>
+    </svg></div>`,
+
+    dynamicMaze: `<div class="diagram-box"><svg width="250" height="110" viewBox="0 0 250 110">
+      <rect x="10" y="8" width="230" height="94" rx="10" fill="#1c2330" stroke="#30363d"/>
+      <!-- while block -->
+      <rect x="20" y="16" width="210" height="28" rx="7" fill="#f59e0b" opacity="0.85"/>
+      <text x="125" y="34" text-anchor="middle" fill="white" font-family="Cairo" font-size="11" font-weight="700">while NOT DownEye detects red</text>
+      <!-- if block -->
+      <rect x="30" y="50" width="190" height="24" rx="6" fill="#3b82f6" opacity="0.85"/>
+      <text x="125" y="66" text-anchor="middle" fill="white" font-family="Cairo" font-size="11" font-weight="700">if FrontDistance > 260 mm</text>
+      <!-- action -->
+      <rect x="40" y="80" width="80" height="20" rx="5" fill="#22c55e" opacity="0.8"/>
+      <text x="80" y="93" text-anchor="middle" fill="white" font-family="Cairo" font-size="10" font-weight="700">drive forward 250</text>
+      <rect x="130" y="80" width="80" height="20" rx="5" fill="#ef4444" opacity="0.8"/>
+      <text x="170" y="93" text-anchor="middle" fill="white" font-family="Cairo" font-size="10" font-weight="700">else: turn left 90°</text>
+    </svg></div>`
+  };
+  return d[key] || "";
+}
+
+// =====================================================
+//  QUIZ STATE
+// =====================================================
+let currentIdx = 0;
+let answers    = new Array(50).fill(null);
+let timerSec   = 15 * 60;
+let timerInt   = null;
+let quizActive = false;
+let shuffled   = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  shuffled = shuffle(QUESTIONS);
+  answers  = new Array(50).fill(null);
+  currentIdx = 0;
+  timerSec = 15 * 60;
+  quizActive = true;
+
+  showPage("quizPage");
+  buildDots();
+  renderQuestion();
+  startTimer();
+}
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function startTimer() {
+  clearInterval(timerInt);
+  updateTimerDisplay();
+  timerInt = setInterval(() => {
+    timerSec--;
+    updateTimerDisplay();
+    if (timerSec <= 0) { clearInterval(timerInt); finishQuiz(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSec / 60);
+  const s = timerSec % 60;
+  const el = document.getElementById("timerDisplay");
+  el.textContent = `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  el.className = timerSec <= 60 ? "danger" : timerSec <= 180 ? "warning" : "";
+}
+
+function renderQuestion() {
+  const q = shuffled[currentIdx];
+  const card = document.getElementById("questionCard");
+
+  // progress
+  document.getElementById("qNumDisplay").textContent = currentIdx + 1;
+  document.getElementById("progressFill").style.width = ((currentIdx + 1) / 50 * 100) + "%";
+
+  // nav buttons
+  document.getElementById("btnPrev").disabled = currentIdx === 0;
+  document.getElementById("btnNext").disabled = currentIdx === 49;
+  document.getElementById("btnFinish").classList.toggle("show", currentIdx === 49);
+
+  const typeBadge = q.type === "tf"
+    ? `<span class="q-type-badge tf">✓ صح / خطأ</span>`
+    : `<span class="q-type-badge mcq">◎ اختيار متعدد</span>`;
+
+  const diagramHTML = q.diagram ? getDiagram(q.diagram) : "";
+
+  let optHTML = q.options.map((opt, i) => {
+    const letters = ["أ","ب","ج","د"];
+    let cls = "option-btn";
+    if (answers[currentIdx] !== null) {
+      if (i === q.answer) cls += " correct";
+      else if (answers[currentIdx] === i) cls += " wrong";
+    }
+    const disabled = answers[currentIdx] !== null ? "disabled" : "";
+    return `<button class="${cls}" onclick="selectAnswer(${i})" ${disabled}>
+      <span class="opt-letter">${letters[i] || i}</span>
+      <span>${opt}</span>
+    </button>`;
+  }).join("");
+
+  let feedbackHTML = "";
+  if (answers[currentIdx] !== null) {
+    const correct = answers[currentIdx] === q.answer;
+    feedbackHTML = `<div class="feedback-box show ${correct ? "ok" : "fail"}">
+      ${correct ? "✅ إجابة صحيحة!" : `❌ الإجابة الصحيحة: ${q.options[q.answer]}`}
+    </div>`;
+  }
+
+  card.innerHTML = `
+    ${typeBadge}
+    <div class="question-text">${q.text}</div>
+    ${diagramHTML}
+    <div class="options-grid">${optHTML}</div>
+    ${feedbackHTML}
+  `;
+  updateDots();
+}
+
+function selectAnswer(optIdx) {
+  if (answers[currentIdx] !== null) return;
+  answers[currentIdx] = optIdx;
+  renderQuestion();
+  updateDots();
+  // auto advance after 1.1s if not last question
+  if (currentIdx < 49) {
+    setTimeout(() => { if (quizActive) navigate(1); }, 1100);
+  }
+}
+
+function navigate(dir) {
+  const next = currentIdx + dir;
+  if (next < 0 || next > 49) return;
+  currentIdx = next;
+  renderQuestion();
+  updateDots();
+}
+
+function buildDots() {
+  const nav = document.getElementById("dotsNav");
+  nav.innerHTML = Array.from({length:50},(_,i)=>
+    `<div class="dot" id="dot${i}" onclick="jumpTo(${i})">${i+1}</div>`
+  ).join("");
+}
+
+function updateDots() {
+  for (let i = 0; i < 50; i++) {
+    const d = document.getElementById("dot"+i);
+    if (!d) continue;
+    d.className = "dot";
+    if (i === currentIdx) d.classList.add("current");
+    else if (answers[i] !== null) {
+      if (answers[i] === shuffled[i].answer) d.classList.add("correct-dot");
+      else d.classList.add("wrong-dot");
+    }
+  }
+}
+
+function jumpTo(i) {
+  currentIdx = i;
+  renderQuestion();
+  updateDots();
+}
+
+function finishQuiz() {
+  clearInterval(timerInt);
+  quizActive = false;
+  showResults();
+}
+
+function showResults() {
+  let correct = 0, wrong = 0, skipped = 0;
+  shuffled.forEach((q, i) => {
+    if (answers[i] === null) skipped++;
+    else if (answers[i] === q.answer) correct++;
+    else wrong++;
+  });
+
+  const pct = Math.round((correct / 50) * 100);
+  document.getElementById("scorePct").textContent = pct + "%";
+  document.getElementById("resCorrect").textContent = correct;
+  document.getElementById("resWrong").textContent = wrong;
+  document.getElementById("resSkipped").textContent = skipped;
+
+  // ring animation
+  const circumference = 364.4;
+  const offset = circumference - (pct / 100) * circumference;
+  const ring = document.getElementById("ringFill");
+  ring.style.strokeDashoffset = circumference;
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+
+  // grade
+  let gradeText, gradeCls, gradeColor;
+  const gb = document.getElementById("gradeBox");
+  if (pct >= 90) { gradeText = "🏆 ممتاز"; gradeCls = "excel"; gradeColor = "var(--green)"; }
+  else if (pct >= 80) { gradeText = "🌟 جيد جداً"; gradeCls = "vgood"; gradeColor = "#a855f7"; }
+  else if (pct >= 70) { gradeText = "👍 جيد"; gradeCls = "good"; gradeColor = "var(--blue)"; }
+  else if (pct >= 60) { gradeText = "✅ مقبول"; gradeCls = "pass"; gradeColor = "var(--yellow)"; }
+  else { gradeText = "❌ راسب — يحتاج مراجعة"; gradeCls = "fail"; gradeColor = "var(--red)"; }
+
+  gb.textContent = gradeText;
+  gb.className = "grade-box " + gradeCls;
+  document.getElementById("gradeLabel").textContent = `${correct} صحيحة من 50 سؤال`;
+  document.getElementById("resultTitle").style.color = gradeColor;
+  ring.style.stroke = gradeColor;
+
+  // review list
+  const list = document.getElementById("reviewList");
+  list.innerHTML = shuffled.map((q, i) => {
+    const ua = answers[i];
+    const ok = ua !== null && ua === q.answer;
+    const cls = ua === null ? "" : ok ? "r-ok" : "r-bad";
+    const userAnsText = ua !== null ? q.options[ua] : "—لم يُجَب—";
+    const correctAnsText = q.options[q.answer];
+    return `<div class="review-item ${cls}">
+      <div class="review-q">${i+1}. ${q.text}</div>
+      <div class="review-ans">
+        <span><span class="lbl-ans">إجابتك:</span>
+          <span class="${ok ? "ans-ok" : "ans-bad"}">${userAnsText}</span></span>
+        ${!ok ? `<span><span class="lbl-ans">الصحيحة:</span><span class="ans-ok">${correctAnsText}</span></span>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  showPage("resultsPage");
+}
+
+function retryQuiz() {
+  showPage("startPage");
+}
+
+// =====================================================
+//  PARTICLES
+// =====================================================
+function createParticles() {
+  const cont = document.getElementById("particles");
+  for (let i = 0; i < 14; i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    const sz = Math.random() * 6 + 3;
+    p.style.cssText = `
+      width:${sz}px; height:${sz}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*12+10}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    cont.appendChild(p);
+  }
+}
+createParticles();
+</script>
+</body>
+</html>
